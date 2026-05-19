@@ -1,44 +1,27 @@
-
-
 <?php // https://www.geeksforgeeks.org/php/creating-a-registration-and-login-system-with-php-and-mysql
 include 'config.php';
 
 $message = "";
 $toastClass = "";
 
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $email = $_POST['email'];
-    $password = $_POST['password_hash'];
-    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+if (!empty($_POST['email']) && !empty($_POST['password_hash'])) {
+    $first_name = ($_POST['first_name']);
+    $last_name = ($_POST['last_name']);
+    $email = ($_POST['email']);
+    $phone = ($_POST['phone']);
+    $pass = ($_POST['password_hash']);
+    $password_hash = password_hash($pass, PASSWORD_DEFAULT);
+    $created_at = date('Y-m-d');
 
-    // Check if email already exists
-    $checkEmailStmt = $conn->prepare("SELECT email FROM users WHERE email = ?");
-    $checkEmailStmt->bind_param("s", $email);
-    $checkEmailStmt->execute();
-    $checkEmailStmt->store_result();
+    $paring = "INSERT INTO `users`(role, first_name, last_name, email, phone, password_hash, created_at) VALUES ('User', '$first_name', '$last_name', '$email', '$phone', '$password_hash', '$created_at')";
+    $valjund = mysqli_query($yhendus, $paring);
 
-    if ($checkEmailStmt->num_rows > 0) {
-        $message = "Email ID already exists";
-        $toastClass = "#007bff"; // Primary color
-    } else {
-        // Prepare and bind
-        $stmt = $conn->prepare("INSERT INTO users (email, password) VALUES (?, ?)");
-        $stmt->bind_param("sss", $username, $email, $hashedPassword);
-
-        if ($stmt->execute()) {
-            $message = "Account created successfully";
-            $toastClass = "#28a745"; // Success color
-        } else {
-            $message = "Error: " . $stmt->error;
-            $toastClass = "#dc3545"; // Danger color
-        }
-
-        $stmt->close();
+    if ($valjund) {
+        header('Location: adminlogin.php');
+        exit();
     }
-
-    $checkEmailStmt->close();
-    $conn->close();
 }
+print_r($_POST);
 ?>
         <?php
 
@@ -78,7 +61,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         <?php endif; ?>
 
-        <form method="post" class="form-control mt-5 p-4"
+        <form method="POST" action="register.php" class="form-control mt-5 p-4"
             style="height:auto; width:380px;
             box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px,
             rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;">
@@ -86,44 +69,42 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <i class="fa fa-user-circle-o fa-3x mt-1 mb-2" style="color: green;"></i>
                 <h5 class="p-4" style="font-weight: 700;">Create Your Account</h5>
             </div>
-            <div class="mb-2">
-                <label for="username"><i 
-                  class="fa fa-user"></i> User Name</label>
-                <input type="text" name="username" id="username"
-                  class="form-control" required>
-            </div>
-            <div class="mb-2 mt-2">
-                <label for="email"><i 
-                  class="fa fa-envelope"></i> Email</label>
-                <input type="text" name="email" id="email"
-                  class="form-control" required>
-            </div>
-            <div class="mb-2 mt-2">
-                <label for="password"><i 
-                  class="fa fa-lock"></i> Password</label>
-                <input type="password" name="password" id="password"
-                  class="form-control" required>
-            </div>
-            <div class="mb-2 mt-3">
-                <button type="submit" 
-                  class="btn btn-success
-                bg-success" style="font-weight: 600;">Create
-                    Account</button>
-            </div>
-            <div class="mb-2 mt-4">
-                <p class="text-center" style="font-weight: 600; 
-                color: navy;">I have an Account <a href="./login.php"
-                        style="text-decoration: none;">Login</a></p>
-            </div>
-        </form>
-    </div>
-    <script>
-        let toastElList = [].slice.call(document.querySelectorAll('.toast'))
-        let toastList = toastElList.map(function (toastEl) {
-            return new bootstrap.Toast(toastEl, { delay: 3000 });
-        });
-        toastList.forEach(toast => toast.show());
-    </script>
+
+
+        <div>
+            <label>Eesnimi:</label>
+            <input type="text" name="first_name" id="first_name" required>
+        </div>
+
+        <div>
+            <label>Perekonnanimi:</label>
+            <input type="text" name="last_name" id="last_name" required>
+        </div>
+
+        <div>
+            <label>Email:</label>
+            <input type="text" name="email" id="email" required>
+        </div>
+
+        <div>
+            <label>Telefon:</label>
+            <input type="text" name="phone" id="phone" required>
+        </div>
+
+        <div>
+            <label>Parool:</label>
+            <input type="password" name="password_hash" id="password_hash" required>
+        </div>
+
+        <div>
+            <input type="submit" value="Loo konto">
+        </div>
+
+        <div>
+            <a href="adminlogin.php">Login</a>
+        </div>
+
+    </form>
 </body>
 
 </html>
